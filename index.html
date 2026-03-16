@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>true.industries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#070707;
+      --bg-soft:#111111;
+      --panel:#171717;
+      --line-dark:rgba(255,255,255,.11);
+      --line-light:rgba(0,0,0,.08);
+      --text:#111111;
+      --text-inverse:#f4f4f4;
+      --muted:#5f5f5f;
+      --muted-inverse:#bdbdbd;
+      --off:#f5f3ef;
+      --off-2:#ece8e1;
+      --gold:#b78a2f;
+      --max:1380px;
+      --shadow:0 24px 60px rgba(0,0,0,.08);
+      --radius:28px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:'Montserrat',sans-serif;background:var(--off);color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+    a{text-decoration:none;color:inherit}
+    button{font:inherit}
+    img{max-width:100%;display:block}
+    h1,h2,h3,h4,p{margin:0}
+
+    .container{width:min(var(--max),calc(100vw - 64px));margin:0 auto}
+    .view{display:none}
+    .view.active{display:block}
+
+    .site-header{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(7,7,7,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.07)}
+    .header-inner{height:84px;display:grid;grid-template-columns:260px 1fr 190px;align-items:center;gap:20px}
+    .brand{display:flex;align-items:center;min-width:0}
+    .brand img{height:48px;width:auto;object-fit:contain;filter:none}
+    .nav{display:flex;gap:34px;justify-content:center;align-items:center}
+    .nav button,.mobile-menu button{background:none;border:none;color:#d8d8d8;letter-spacing:.04em;font-size:13px;font-weight:600;cursor:pointer;transition:.2s ease;padding:0}
+    .nav button:hover,.nav button.active,.mobile-menu button.active{color:#fff}
+    .header-cta{justify-self:end;border:1px solid rgba(255,255,255,.28);background:#fff;color:#111;padding:16px 42px;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.2s ease}
+    .header-cta:hover{background:#f0f0f0}
+    .menu-toggle{display:none;background:none;border:none;color:#fff;font-size:26px;justify-self:end}
+    .mobile-menu{display:none;padding:0 0 18px 0;border-top:1px solid rgba(255,255,255,.08)}
+    .mobile-menu .stack{display:flex;flex-direction:column;gap:14px;padding-top:18px}
+
+    main{padding-top:84px}
+    .section{padding:96px 0}
+    .section-tight{padding:72px 0}
+    .section-dark{background:var(--bg);color:var(--text-inverse)}
+    .section-light{background:#fff;color:var(--text)}
+    .section-off{background:var(--off);color:var(--text)}
+
+    .eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:#717171;font-size:15px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+    .eyebrow::before{content:"";display:block;width:42px;height:1px;background:currentColor;opacity:.75}
+    .eyebrow.light{color:#c9c9c9}
+
+    .hero-title{font-size:clamp(56px,9vw,128px);line-height:.93;font-weight:800;letter-spacing:-.055em;text-transform:uppercase}
+    .title-xl{font-size:clamp(44px,6vw,84px);line-height:.95;font-weight:800;letter-spacing:-.045em;text-transform:uppercase}
+    .title-lg{font-size:clamp(34px,4vw,56px);line-height:1.02;font-weight:800;letter-spacing:-.04em;text-transform:uppercase}
+    .title-md{font-size:clamp(28px,3vw,42px);line-height:1.02;font-weight:800;letter-spacing:-.035em}
+    .lead{font-size:clamp(18px,2vw,24px);line-height:1.65;color:var(--muted)}
+    .lead.light{color:var(--muted-inverse)}
+    .body{font-size:18px;line-height:1.75;color:var(--muted)}
+    .body.light{color:var(--muted-inverse)}
+
+    .btn-light,.btn-dark,.btn-outline,.tool-btn,.calc-btn,.submit{display:inline-flex;align-items:center;justify-content:center;min-width:210px;padding:18px 36px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:.2s ease}
+    .btn-light,.tool-btn,.calc-btn,.submit{background:#fff;color:#111;border:1px solid rgba(255,255,255,.2)}
+    .btn-light:hover,.tool-btn:hover,.calc-btn:hover,.submit:hover{background:#f1f1f1}
+    .btn-dark{background:#090909;color:#fff;border:1px solid rgba(255,255,255,.12)}
+    .btn-dark:hover{background:#151515}
+    .btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.18)}
+    .btn-outline:hover{border-color:rgba(255,255,255,.34)}
+
+    /* HOME */
+    .home-hero{background:#060606;color:#fff;position:relative;overflow:hidden}
+    .home-hero::before{content:"";position:absolute;inset:0;background:
+      radial-gradient(circle at 50% 18%, rgba(255,255,255,.06), transparent 24%),
+      linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size:cover, 64px 64px, 64px 64px;opacity:.52;pointer-events:none}
+    .home-hero-inner{min-height:calc(100vh - 84px);display:flex;flex-direction:column;justify-content:space-between;padding:48px 0 32px;position:relative;z-index:1}
+    .hero-logo-wrap{padding-top:6vh}
+    .hero-logo-wrap img{width:min(420px,42vw);height:auto}
+    .hero-statement{align-self:flex-start;max-width:420px;font-size:clamp(44px,5.4vw,78px);font-weight:800;line-height:.92;letter-spacing:-.055em;text-transform:lowercase;margin-top:25vh}
+    .scroll-note{align-self:flex-end;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#bdbdbd}
+    .scroll-note::after{content:'↓';display:block;text-align:right;margin-top:6px}
+
+    .mission-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:start}
+    .offering-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .offering-card{background:var(--off);border:1px solid var(--line-light);padding:26px;min-height:188px;display:flex;flex-direction:column;justify-content:space-between;transition:.22s ease}
+    .offering-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+    .offering-card h3{font-size:28px;line-height:1.04;font-weight:800}
+    .offering-card p{font-size:17px;line-height:1.65;color:var(--muted);max-width:320px}
+    .entry-link{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+
+    /* IMAGE HEROES */
+    .image-hero{position:relative;overflow:hidden}
+    .image-hero .image-bg{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
+    .image-hero .image-overlay{position:absolute;inset:0}
+    .image-hero .inner{position:relative;z-index:1;min-height:calc(92vh - 84px);display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:40px}
+    .image-hero .copy{max-width:760px;padding:90px 0}
+
+    .athlete-hero{background:#060606;color:#fff}
+    .athlete-hero .image-bg{background-image:url('athlete-hero.png');background-position:72% center;filter:grayscale(.86) contrast(1.04) brightness(.95)}
+    .athlete-hero .image-overlay{background:linear-gradient(to right, rgba(0,0,0,.90) 0%, rgba(0,0,0,.62) 42%, rgba(0,0,0,.16) 100%)}
+
+    .family-hero{background:#f7f5f1;color:#111}
+    .family-hero .image-bg{background-image:url('families-hero.png');background-position:82% center;filter:grayscale(1) contrast(1.02) brightness(1.02)}
+    .family-hero .image-overlay{background:linear-gradient(to right, rgba(247,245,241,.96) 0%, rgba(247,245,241,.82) 44%, rgba(247,245,241,.24) 100%)}
+
+    .hero-side-panel{justify-self:end;max-width:420px}
+    .status-panel{border:1px solid rgba(255,255,255,.12);border-radius:34px;padding:34px;background:rgba(255,255,255,.03);min-height:560px;display:flex;flex-direction:column;justify-content:space-between}
+    .status-tags{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+    .pill{padding:10px 16px;border:1px solid rgba(255,255,255,.18);border-radius:999px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#e1e1e1}
+    .quote-box{padding-top:28px;border-top:1px solid rgba(255,255,255,.12);font-size:28px;line-height:1.3;font-weight:700;letter-spacing:-.03em}
+    .label-pill{display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;border:1px solid rgba(0,0,0,.28);border-radius:999px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:20px}
+
+    /* GENERIC CARDS */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    .quad{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+    .cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+    .cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .training-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+    .calculator-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+    .trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .service-card,.stage-card,.tool-card,.family-card,.mini-card,.method-card,.launchpad,.reg-note,.calculator-card,.trust-card{border-radius:var(--radius);padding:28px}
+    .light-card{background:#fff;border:1px solid var(--line-light)}
+    .dark-card{background:var(--bg-soft);border:1px solid var(--line-dark);color:var(--text-inverse)}
+    .service-card h3,.stage-card h3,.tool-card h3,.family-card h3,.mini-card h4,.method-card h3,.launchpad h3,.calculator-card h3{font-size:24px;font-weight:800;line-height:1.12;margin-bottom:14px}
+    .service-card p,.stage-card p,.tool-card p,.family-card p,.mini-card p,.method-card p,.launchpad p,.calculator-card p,.trust-card p{font-size:17px;line-height:1.7}
+    .dark-card p,.dark-card ul,.dark-card .tool-output{color:var(--muted-inverse)}
+    .light-card p,.light-card ul,.light-card .tool-output{color:var(--muted)}
+    .stage-card .num,.training-card .num{font-size:14px;letter-spacing:.12em;color:#9d9d9d;font-weight:600;margin-bottom:18px}
+    .stage-card ul,.training-card ul{margin:0;padding-left:22px;font-size:17px;line-height:1.7}
+    .section-head{margin-bottom:42px}
+    .section-head p{max-width:980px}
+
+    .training-card{border:1px solid rgba(255,255,255,.12);border-radius:40px;padding:32px;background:#070707;min-height:420px;display:flex;flex-direction:column;color:#fff}
+    .training-card h3{font-size:26px;line-height:1.1;font-weight:800;text-transform:uppercase;margin-bottom:26px}
+    .training-card p{font-size:17px;line-height:1.7;color:var(--muted-inverse);margin-bottom:24px}
+    .training-card ul{color:var(--muted-inverse)}
+    .training-cta{display:inline-block;margin-top:28px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.24);font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff}
+
+    /* TOOLS + CALCULATORS */
+    .tool-card textarea,.tool-card input,.calculator-card input{width:100%;border-radius:18px;padding:16px 18px;font:inherit;margin-top:12px}
+    .tool-card.dark-card textarea,.tool-card.dark-card input{background:#060606;border:1px solid rgba(255,255,255,.1);color:#fff}
+    .tool-card.light-card textarea,.tool-card.light-card input,.calculator-card.light-card input{background:#fff;border:1px solid rgba(0,0,0,.1);color:#111}
+    .tool-card textarea{min-height:120px;resize:vertical}
+    .tool-output{margin-top:18px;border-radius:18px;padding:18px;min-height:100px;line-height:1.7}
+    .tool-card.dark-card .tool-output{background:#050505;border:1px solid rgba(255,255,255,.08)}
+    .tool-card.light-card .tool-output{background:#fff;border:1px solid rgba(0,0,0,.08)}
+    .calc-fields{display:grid;grid-template-columns:1fr;gap:14px;margin-top:18px}
+    .calc-results{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+    .result-box{border:1px solid rgba(0,0,0,.08);border-radius:18px;padding:16px;background:#fff}
+    .result-box .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888;margin-bottom:8px;font-weight:700}
+    .result-box .v{font-size:28px;font-weight:800;line-height:1.1}
+
+    .trust-card{background:#fff;border:1px solid rgba(0,0,0,.08);text-align:center}
+    .trust-card strong{display:block;font-size:46px;line-height:1;font-weight:800;margin-bottom:10px}
+    .trust-card span{display:block;font-size:15px;letter-spacing:.15em;text-transform:uppercase;font-weight:800;margin-bottom:10px}
+
+    /* FAMILIES */
+    .method-shell{margin-top:46px;border:1px solid rgba(0,0,0,.08);border-radius:24px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+    .method-head{background:#111;color:#fff;padding:28px 30px;display:flex;justify-content:space-between;align-items:start;gap:24px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .method-head .title{font-size:28px;font-weight:800;line-height:1.15;margin-bottom:10px}
+    .method-head p{font-size:16px;line-height:1.7;color:#d0d0d0;max-width:780px}
+    .method-icon{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:18px;background:#191919}
+    .method-body{padding:18px;background:#fff}
+    .method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .method-card{background:var(--off);border:1px solid rgba(0,0,0,.08)}
+    .method-card .mini{width:28px;height:28px;border-radius:6px;background:#1b1b1b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-bottom:14px}
+    .method-card h4{font-size:15px;font-weight:700;margin-bottom:8px;color:#171717}
+
+    .family-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .family-card{background:var(--off);border:1px solid rgba(0,0,0,.08);box-shadow:var(--shadow)}
+    .family-card .icon,.launchpad .icon{width:32px;height:32px;border-radius:8px;background:#fff;margin-bottom:16px;border:1px solid rgba(0,0,0,.06)}
+    .diff-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:18px}
+    .diff-main{background:#0d0d0d;color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:28px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+    .diff-main:after{content:'⚖';position:absolute;right:26px;bottom:10px;font-size:96px;opacity:.06}
+    .diff-main h3{font-size:28px;font-weight:800;margin-bottom:12px;color:var(--gold)}
+    .diff-main p{font-size:16px;line-height:1.7;max-width:700px;color:#e8e8e8;margin-bottom:18px}
+    .check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 26px;font-size:15px;line-height:1.6;font-weight:600}
+    .check-grid div::before{content:'✓';margin-right:8px;color:var(--gold)}
+    .launchpad{background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:var(--shadow)}
+    .reg-note{margin-top:18px;background:#fff;border:1px solid rgba(0,0,0,.08);font-size:13px;line-height:1.7;color:#666}
+    .red-carpet{margin-top:24px;border:1px solid rgba(0,0,0,.08);border-radius:20px;padding:28px;background:#fff;box-shadow:var(--shadow)}
+    .red-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+    .mini-card{background:var(--off);border:1px solid rgba(0,0,0,.08)}
+    .cta-dark{margin-top:26px;background:#050505;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:44px 24px;text-align:center;box-shadow:var(--shadow)}
+    .cta-dark h3{font-size:44px;line-height:1.02;font-weight:800;letter-spacing:-.04em;margin-bottom:12px}
+    .cta-dark p{max-width:700px;margin:0 auto 24px auto;font-size:16px;line-height:1.7;color:#d8d8d8}
+
+    /* TEAM */
+    .team-section{background:#efefef;color:#111}
+    .team-layout{display:grid;grid-template-columns:420px 1fr;gap:92px;align-items:start}
+    .team-intro{position:sticky;top:120px}
+    .team-list{display:grid;grid-template-columns:1fr;gap:36px;padding-left:10px}
+    .team-card{display:grid;grid-template-columns:390px 1fr;gap:26px;align-items:start}
+    .team-left .photo{background:#ddd;overflow:hidden;aspect-ratio:1.15/1;border:1px solid rgba(0,0,0,.08)}
+    .team-left .photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+    .team-meta{background:#4d4d4d;color:#fff;border-bottom-left-radius:38px;border-bottom-right-radius:38px;padding:20px 22px;min-height:132px}
+    .team-meta h3{font-size:27px;line-height:1.05;font-weight:800;margin-bottom:6px}
+    .team-meta p{font-size:14px;line-height:1.4;color:#f2d48b;font-weight:600}
+    .team-bio{background:#e9e7e2;border:1px solid rgba(0,0,0,.08);padding:26px;min-height:310px}
+    .team-bio p{font-size:16px;line-height:1.75;color:#4e4e4e;margin-bottom:18px}
+    .tags{display:flex;flex-wrap:wrap;gap:8px}
+    .tag{font-size:14px;color:#a76a00}
+
+    /* CONTACT */
+    .contact-shell{min-height:calc(100vh - 84px);display:grid;place-items:center;background:#0b0b0b;color:#fff}
+    .contact-wrap{width:min(920px,100%)}
+    .contact-box{border:1px solid rgba(255,255,255,.08);background:#101010;border-radius:36px;padding:40px}
+    .contact-form{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+    .contact-form .full{grid-column:1/-1}
+    .field label{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#9e9e9e;margin-bottom:10px}
+    .field input,.field select,.field textarea{width:100%;background:#060606;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px 18px;color:#fff;font:inherit}
+    .field textarea{min-height:150px;resize:vertical}
+    .contact-meta{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:24px;margin-top:24px;border-top:1px solid rgba(255,255,255,.08);color:#b6b6b6}
+
+    footer{background:#030303;color:#7f7f7f;border-top:1px solid rgba(255,255,255,.08);padding:26px 0;text-align:center;font-size:13px}
+
+    @media (max-width: 1260px){
+      .mission-grid,.image-hero .inner,.two-col,.diff-grid,.team-layout,.team-card{grid-template-columns:1fr}
+      .cards-3,.method-grid,.red-grid,.trust-grid,.cards-2,.calculator-grid,.family-grid{grid-template-columns:1fr}
+      .quad,.training-grid{grid-template-columns:repeat(2,1fr)}
+      .team-intro{position:static}
+      .team-list{padding-left:0}
+      .image-hero .copy{padding:70px 0}
+      .hero-side-panel{justify-self:start;max-width:100%}
+    }
+    @media (max-width: 880px){
+      .container{width:min(var(--max),calc(100vw - 34px))}
+      .nav,.header-cta{display:none}
+      .menu-toggle{display:block}
+      .mobile-menu.show{display:block}
+      .header-inner{grid-template-columns:1fr auto}
+      .offering-grid,.quad,.training-grid,.contact-form,.cards-2,.trust-grid,.calculator-grid,.method-grid,.red-grid,.family-grid{grid-template-columns:1fr}
+      .section{padding:72px 0}
+      .home-hero,.image-hero .inner,.contact-shell{min-height:auto}
+      .status-panel{min-height:auto}
+      .team-card{grid-template-columns:1fr}
+      .cta-dark h3{font-size:34px}
+      .brand img{height:42px}
+      .hero-logo-wrap img{width:min(300px,62vw)}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" data-view="home"><img src="true-industries-logo.png" alt="true.industries"></a>
+      <nav class="nav">
+        <button class="nav-btn active" data-view="home" type="button">Home</button>
+        <button class="nav-btn" data-view="athletes" type="button">Athletes</button>
+        <button class="nav-btn" data-view="families" type="button">Families & Entrepreneurs</button>
+        <button class="nav-btn" data-view="team" type="button">Team</button>
+      </nav>
+      <button class="header-cta" data-view="contact" type="button">Contact</button>
+      <button class="menu-toggle" onclick="toggleMenu()" type="button">☰</button>
+    </div>
+    <div class="container mobile-menu" id="mobileMenu">
+      <div class="stack">
+        <button class="nav-btn active" data-view="home" type="button">Home</button>
+        <button class="nav-btn" data-view="athletes" type="button">Athletes</button>
+        <button class="nav-btn" data-view="families" type="button">Families & Entrepreneurs</button>
+        <button class="nav-btn" data-view="team" type="button">Team</button>
+        <button class="nav-btn" data-view="contact" type="button">Contact</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="home-hero">
+        <div class="container home-hero-inner">
+          <div class="hero-statement">independent<br>transparent<br>true.</div>
+          <div class="scroll-note">Scroll</div>
+        </div>
+      </div>
+
+      <div class="section-light section">
+        <div class="container mission-grid">
+          <div>
+            <div class="eyebrow">Mission</div>
+            <h2 class="title-lg">Independent financial architecture for lives in motion</h2>
+            <p class="lead" style="margin-top:24px;max-width:820px;">true.industries is an independent financial support boutique based in Luxembourg. We help athletes, entrepreneurs, and international families in upping their game with full integrity in a complex financial world — be it on the pitch, in the boardroom or in life.</p>
+          </div>
+          <div class="offering-grid">
+            <a href="#" class="offering-card" data-view="athletes"><div><h3>Athletes</h3><p>Maximize career earnings and secure your post-game legacy.</p></div><div class="entry-link">Explore →</div></a>
+            <a href="#" class="offering-card" data-view="families"><div><h3>Families & Entrepreneurs</h3><p>Deal financing, succession planning, and multi-jurisdictional wealth structuring.</p></div><div class="entry-link">Explore →</div></a>
+            <a href="#" class="offering-card" data-view="team"><div><h3>The Team</h3><p>Meet the experts dedicated to your financial success and peace of mind.</p></div><div class="entry-link">Meet us →</div></a>
+            <a href="#" class="offering-card" data-view="contact"><div><h3>Contact</h3><p>Start a confidential conversation with true.industries.</p></div><div class="entry-link">Contact →</div></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-athletes" class="view">
+      <div class="image-hero athlete-hero">
+        <div class="image-bg"></div>
+        <div class="image-overlay"></div>
+        <div class="container inner">
+          <div class="copy">
+            <div class="eyebrow light">360° Empowerment For Athletes</div>
+            <h1 class="title-lg">360° Financial Performance For Elite Athletes</h1>
+            <p class="lead light" style="margin-top:26px;max-width:780px;">In a complex sporting world, true. supports athletes from first contract to long-term legacy. We act as independent advisors and strategic coaches — helping players understand the decisions around them, build financial clarity, and navigate the wider ecosystem with confidence.</p>
+            <p class="body light" style="margin-top:18px;max-width:760px;">We do not negotiate player contracts. We do not sell financial products. We work alongside athletes and trusted regulated partners — without replacing them.</p>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:34px;">
+              <a href="#" class="btn-light" data-view="contact">Start Your Strategy</a>
+              <a href="#lifecycle" class="btn-outline">Explore The Path</a>
+            </div>
+          </div>
+          <div></div>
+        </div>
+      </div>
+
+      <div class="section-light section">
+        <div class="container two-col">
+          <div>
+            <div class="eyebrow">Reality</div>
+            <h2 class="title-lg">The Game Ends. The Bills Don’t.</h2>
+            <p class="body" style="margin-top:22px;max-width:740px;">Earning years are short. Retirement years are long. Pressure, visibility, transfers, injuries and outside influences create constant decision risk. The cost of poor advice can last far beyond the final whistle.</p>
+            <div class="cards-2" style="margin-top:30px;">
+              <div class="light-card service-card"><h3>72%</h3><p>Of athletes are concerned about their financial future after retirement.</p></div>
+              <div class="light-card service-card"><h3>Career Risks</h3><p>Unexpected injuries, loss of form or abrupt career changes can disrupt income overnight.</p></div>
+              <div class="light-card service-card"><h3>The “Profiteer” Effect</h3><p>Poor advice, conflicting interests and short-term pressure can destroy value faster than athletes create it.</p></div>
+            </div>
+          </div>
+          <div class="light-card service-card" style="padding:36px;">
+            <div class="eyebrow">Coaching</div>
+            <h2 class="title-md" style="text-transform:uppercase">You Need A Coach</h2>
+            <p class="body" style="margin-top:18px;">You would not step onto the field without a coach, a plan and discipline. The same should apply to your financial life and long-term decisions. true. helps athletes think clearly, ask better questions and stay in control of the people and decisions around them.</p>
+            <div class="cards-2" style="margin-top:28px;">
+              <div class="light-card service-card"><h3>Strategy</h3></div>
+              <div class="light-card service-card"><h3>Discipline</h3></div>
+              <div class="light-card service-card"><h3>Performance</h3></div>
+              <div class="light-card service-card"><h3>Vision</h3></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-off section" id="lifecycle">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Athlete Lifecycle</div>
+            <h2 class="title-lg">From Rookie To Legend</h2>
+            <p class="body" style="margin-top:18px;">Your needs change as your career evolves. We stay alongside you at every stage with the same objective: better decisions, stronger protection and long-term clarity.</p>
+          </div>
+          <div class="quad">
+            <div class="light-card stage-card"><div class="num">01</div><h3>Rookie</h3><ul><li>Build strong habits</li><li>Understand risk early</li></ul></div>
+            <div class="light-card stage-card"><div class="num">02</div><h3>Peak Performance</h3><ul><li>Protect growing income</li><li>Coordinate bigger decisions</li></ul></div>
+            <div class="light-card stage-card"><div class="num">03</div><h3>Transition</h3><ul><li>Prepare for change</li><li>Plan life beyond sport</li></ul></div>
+            <div class="light-card stage-card"><div class="num">04</div><h3>Legend</h3><ul><li>Sustain long-term stability</li><li>Structure continuity and legacy</li></ul></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-dark section">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow light">Our Strategy</div>
+            <h2 class="title-lg">Complete Defensive & Offensive Strategy</h2>
+          </div>
+          <div class="cards-2">
+            <div class="dark-card service-card"><h3>Financial Literacy & Investment Coordination</h3><p>We help athletes understand saving, investing and long-term financial logic, while coordinating implementation through regulated partners when specialist execution is needed.</p></div>
+            <div class="dark-card service-card"><h3>Risk Protection</h3><p>Coordination of protection solutions around injury, income loss, international mobility and personal exposure — so athletes understand what is covered, what is not, and where gaps remain.</p></div>
+            <div class="dark-card service-card"><h3>Cross-Border Coordination</h3><p>Support around contracts, currencies, tax exposure and international moves through trusted external specialists, helping athletes navigate complexity without losing control.</p></div>
+            <div class="dark-card service-card"><h3>2nd Career & Strategic Transition</h3><p>Preparation for life beyond sport through communication, business awareness, long-term positioning and structured thinking about what comes next.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-dark section">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow light">The Training Camp</div>
+            <h2 class="title-xl">360° Empowerment Workshops</h2>
+            <p class="lead light" style="margin-top:20px;max-width:1200px">We do not negotiate player contracts. We do not sell financial products. We help athletes understand and navigate the complex world around them. Our workshops give players practical knowledge, stronger judgment and more confidence in the decisions that shape their careers.</p>
+          </div>
+          <div class="training-grid">
+            <div class="training-card"><div class="num">01</div><h3>Take Control Of Your Finances</h3><p>Athletes need financial understanding, not product pitches. We focus on the essentials that help players stay in the driver's seat of their financial lives.</p><ul><li>Basics: Budgeting, protection and financial discipline.</li><li>Investing: Understanding saving, investing and long-term decision logic.</li><li>Global Life: Contracts, currencies and cross-border financial realities.</li></ul></div>
+            <div class="training-card"><div class="num">02</div><h3>Own Your Story</h3><p>Media pressure is part of modern sport. We help athletes communicate with more confidence, more control and less risk.</p><ul><li>Confidence: Speak clearly in high-stakes situations.</li><li>Crisis: Handle difficult moments and social media pressure.</li><li>Expertise: Practical preparation with elite communication specialists.</li></ul></div>
+            <div class="training-card"><div class="num">03</div><h3>Prepare Your Future</h3><p>The earlier athletes prepare, the more options they create. We connect today's career to tomorrow's direction.</p><ul><li>Understand: Clarify strengths, motivations and values.</li><li>Project: Define life beyond performance.</li><li>Act: Build an early roadmap for transition.</li></ul></div>
+            <div class="training-card"><div class="num">04</div><h3>Monetize Your Brand</h3><p>Visibility should support long-term value, not just short-term attention. We help athletes think more strategically about brand, partnerships and continuity.</p><ul><li>Sponsorship positioning</li><li>Media value creation</li><li>Personal brand architecture</li><li>Post-career continuity</li></ul></div>
+          </div>
+          <a href="#" class="training-cta" data-view="contact">Book A Workshop For Your Club</a>
+        </div>
+      </div>
+
+      <div class="section-light section">
+        <div class="container">
+          <div class="section-head">
+            <div class="eyebrow">Trust</div>
+            <h2 class="title-lg">Athlete-First Principles</h2>
+          </div>
+          <div class="trust-grid">
+            <div class="trust-card"><strong>100%</strong><span>Athlete First</span><p>We work in the athlete’s interest, with long-term clarity as the priority.</p></div>
+            <div class="trust-card"><strong>0</strong><span>Hidden Fees</span><p>Transparent advisory logic. No opaque structures or hidden incentives.</p></div>
+            <div class="trust-card"><strong>NO</strong><span>Product Pressure</span><p>No commissions. No product pushing. No undisclosed kickbacks.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-families" class="view">
+      <div class="image-hero family-hero">
+        <div class="image-bg"></div>
+        <div class="image-overlay"></div>
+        <div class="container inner">
+          <div class="copy">
+            <div class="label-pill">Family Office</div>
+            <h1 class="title-lg">Entrepreneurs & International Families</h1>
+            <p class="body" style="margin-top:18px;max-width:860px;">The architect of your financial ecosystem — independent, conflict-free coordination built for multi-jurisdictional complexity.</p>
+            <p class="body" style="margin-top:12px;max-width:920px;">We don’t sell products and we don’t manage assets. We supervise and audit the ecosystem that does — so your structuring, governance, and investment setup stays aligned with your long-term goals.</p>
+          </div>
+          <div></div>
+        </div>
+      </div>
+
+      <div class="section-light section">
+        <div class="container">
+          <div class="method-shell">
+            <div class="method-head"><div><div class="title">The Protective Shield methodology</div><p>Institutional-grade supervision through a strict segregation-of-duties model.</p></div><div class="method-icon">🛡</div></div>
+            <div class="method-body">
+              <div class="method-grid">
+                <div class="method-card"><div class="mini">1</div><h3>Upstream</h3><h4>Partner selection & due diligence</h4><p>Rigorous selection of regulated asset managers and banks, plus mandate & fee negotiations.</p></div>
+                <div class="method-card"><div class="mini">2</div><h3>Execution</h3><h4>Delivered by regulated partners</h4><p>Clients mandate execution directly to regulated managers. true. does not transmit orders and does not intervene in investment decisions.</p></div>
+                <div class="method-card"><div class="mini">3</div><h3>Downstream</h3><h4>Technical audits & consolidated supervision</h4><p>Mandate compliance, performance vs. benchmark, fee/cost audits, consolidated reporting and risk monitoring.</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-tight">
+            <div class="section-head" style="text-align:center">
+              <div class="eyebrow" style="justify-content:center">What We Deliver</div>
+              <h2 class="title-md">Family-office grade coordination</h2>
+              <p class="body" style="margin:14px auto 0 auto;max-width:920px">We design the architecture, coordinate the right specialists, and supervise the full ecosystem — so everything stays aligned.</p>
+            </div>
+            <div class="family-grid">
+              <div class="family-card"><div class="icon"></div><h3>Wealth structuring & international life architecture</h3><p>Cross-border coordination, relocation, governance setup, and asset protection architecture — executed via legal and tax partners.</p></div>
+              <div class="family-card"><div class="icon"></div><h3>Investment ecosystem supervision (we audit those who manage)</h3><p>Consolidation across public/private/real assets; forensic fee audits; performance and mandate compliance reviews via regulated technical partners.</p></div>
+              <div class="family-card"><div class="icon"></div><h3>Entrepreneurial strategy & transaction support</h3><p>Debt structuring frameworks, bank negotiations, transaction coordination, investment readiness narrative — executed with regulated advisors, accountants and counsel.</p></div>
+              <div class="family-card"><div class="icon"></div><h3>Governance, succession & next-generation readiness</h3><p>Family charters, councils, contingency planning, and structured financial education for heirs.</p></div>
+            </div>
+
+            <div class="diff-grid">
+              <div class="diff-main"><h3>Independence by design</h3><p>No product pushing. No commissions. No custody. true. is paid exclusively by the client — so oversight stays objective.</p><div class="check-grid"><div>Open-architecture partner selection</div><div>Forensic fee & cost audits</div><div>Mandate compliance monitoring</div><div>Consolidated reporting & oversight</div></div></div>
+              <div class="launchpad"><div class="icon"></div><h3>Luxembourg as a launchpad</h3><p>For entrepreneurs expanding in Europe, we coordinate market entry strategy and connect you with the right institutional partners.</p></div>
+            </div>
+
+            <div class="reg-note"><strong>Regulatory note:</strong> true. provides strategic coordination and supervision only. Regulated investment services (advice, portfolio management, execution, insurance, legal/tax) are delivered exclusively by authorized third-party partners under direct client mandate.</div>
+
+            <div class="red-carpet">
+              <div class="eyebrow">The Red Carpet To Luxembourg</div>
+              <h2 class="title-md">Navigate public affairs and institutional relations</h2>
+              <p class="body" style="margin-top:14px;max-width:980px;">We support entrepreneurs and families entering Luxembourg by opening the right institutional doors, structuring access to public stakeholders, and aligning public and private decision-makers.</p>
+              <div class="red-grid">
+                <div class="mini-card"><h4>Institutional relations</h4><p>Smooth market entry with support across ministries, regulators, public agencies, and private-sector decision makers.</p></div>
+                <div class="mini-card"><h4>Public funding & grants</h4><p>Identification and coordination of grants and subsidies for innovative companies establishing in Luxembourg.</p></div>
+                <div class="mini-card"><h4>Project funding</h4><p>Support for fair and timely equity and debt funding in coordination with banks, investors, and institutions.</p></div>
+              </div>
+            </div>
+
+            <div class="cta-dark">
+              <h3>Request a confidential consultation</h3>
+              <p>We typically start with a diagnostic and an ecosystem map (providers, structures, exposures, governance gaps).</p>
+              <a href="#" class="btn-light" data-view="contact">Request Consultation</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-team" class="view team-section">
+      <div class="section">
+        <div class="container team-layout">
+          <div class="team-intro">
+            <div class="eyebrow" style="color:#6f6f6f;">Our Expertise</div>
+            <h1 class="title-lg" style="max-width:360px;">The performance squad</h1>
+            <p class="title-md" style="font-size:clamp(24px,2vw,34px);line-height:1.15;letter-spacing:-.03em;margin-top:16px;max-width:390px;">A culture of integrity, trust, and discretion. Our dedicated professionals bring decades of specialized knowledge to your corner.</p>
+          </div>
+          <div class="team-list">
+            <div class="team-card"><div class="team-left"><div class="photo"><img src="tom-rasque.png" alt="Tom Rasqué"></div><div class="team-meta"><h3>Tom Rasqué</h3><p>Managing Partner and Founder</p></div></div><div class="team-bio"><p>20+ years of experience in wealth management, private banking & financial marketing. Tom advocates for financial literacy & conflict-free advisory to empower athletes beyond their careers. He has held senior roles at major banking groups and institutions, driving significant business inflows and building high-value client propositions.</p><div class="tags"><span class="tag">Financial empowerment</span><span class="tag">Family office services</span><span class="tag">International life</span><span class="tag">Branding & Communication</span><span class="tag">Leadership</span></div></div></div>
+            <div class="team-card"><div class="team-left"><div class="photo"><img src="tom-rasque.png" alt="Sébastien Murer"></div><div class="team-meta"><h3>Sébastien Murer</h3><p>Chief Financial Officer</p></div></div><div class="team-bio"><p>12+ years of experience in asset management, private equity, and regulatory compliance. Former Head of Portfolio Management & Conducting Officer. Sebastien specializes in bridging technical actuarial modeling with high-level financial strategy and risk assessment.</p><div class="tags"><span class="tag">Asset allocation</span><span class="tag">Investments</span><span class="tag">Risk Analysis</span><span class="tag">Private Equity</span><span class="tag">Private Debt</span></div></div></div>
+            <div class="team-card"><div class="team-left"><div class="photo"><img src="tom-rasque.png" alt="Matej Kraus"></div><div class="team-meta"><h3>Matej Kraus</h3><p>Director of Sports & Athletes</p></div></div><div class="team-bio"><p>10+ years of experience in sports industry. Former marketing & commercial lead at the Czech Ice Hockey Association. He brings a strong focus on long-term value creation, strategic positioning and connecting athletes, sports organizations and brands through meaningful partnerships.</p><div class="tags"><span class="tag">Strategic marketing</span><span class="tag">Sponsorship</span><span class="tag">Business development</span></div></div></div>
+            <div class="team-card"><div class="team-left"><div class="photo"><img src="tom-rasque.png" alt="Loïc Bertoli"></div><div class="team-meta"><h3>Loïc Bertoli</h3><p>Director Business Diplomacy</p></div></div><div class="team-bio"><p>Senior advisor with 20+ years of experience supporting families, founders, and investors across Europe, the Middle East, and Asia. Former Deputy Ambassador to the UAE and China and Deputy Director General at the Luxembourg Ministry of the Economy. Specialized in navigating complex regulatory environments, institutional relations, and cross-border market entry.</p><div class="tags"><span class="tag">Business diplomacy</span><span class="tag">Institutional relations</span><span class="tag">Public affairs</span><span class="tag">Cross-border strategy</span></div></div></div>
+            <div class="team-card"><div class="team-left"><div class="photo"><img src="tom-rasque.png" alt="Bruno Tisserant Thomasset"></div><div class="team-meta"><h3>Bruno Tisserant Thomasset</h3><p>Chief Legal Officer</p></div></div><div class="team-bio"><p>20+ years of legal and governance experience supporting international families, entrepreneurs, and complex cross-border structures. Bruno specializes in legal architecture for family wealth platforms, governance frameworks, trusts, foundations, and strategic direct investments with strong expertise in ESG and long-term family continuity.</p><div class="tags"><span class="tag">Legal structuring</span><span class="tag">Family governance</span><span class="tag">Trusts & foundations</span><span class="tag">ESG strategy</span><span class="tag">Due diligence</span></div></div></div>
+            <div class="team-card"><div class="team-left"><div class="photo"><img src="tom-rasque.png" alt="Maxence Geoffroy"></div><div class="team-meta"><h3>Maxence Geoffroy</h3><p>Chief Operating Officer</p></div></div><div class="team-bio"><p>Senior executive focused on operational excellence, governance discipline, and internal control within complex wealth and family office environments. Maxence oversees budgeting, reporting, compliance, and risk management while supporting strategic execution and coordination across key client relationships.</p><div class="tags"><span class="tag">Operations</span><span class="tag">Governance</span><span class="tag">Risk management</span><span class="tag">Compliance</span><span class="tag">Internal control</span></div></div></div>
+            <div class="team-card"><div class="team-left"><div class="photo"><img src="tom-rasque.png" alt="Fabien Rion"></div><div class="team-meta"><h3>Fabien Rion</h3><p>Performance & Transition Coach</p></div></div><div class="team-bio"><p>Former pro basketball player and certified coach (ICF). Fabien bridges sports performance with life transition, helping athletes clarify values and align their vision for a meaningful post-career future.</p><div class="tags"><span class="tag">Performance</span><span class="tag">Life transition</span><span class="tag">Mental performance</span><span class="tag">Post-career transition</span></div></div></div>
+            <div class="team-card"><div class="team-left"><div class="photo"><img src="tom-rasque.png" alt="Pierre-Oliver Lauvige"></div><div class="team-meta"><h3>Pierre-Oliver Lauvige</h3><p>Journalist & Communication Expert</p></div></div><div class="team-bio"><p>20+ years in journalism and media training. Founder of NetCast Conseil (Partner of Paris 2024). Pierre-Olivier empowers athletes to master their narrative and manage high-stakes communication.</p><div class="tags"><span class="tag">Media strategy</span><span class="tag">Communication</span><span class="tag">Media training</span><span class="tag">Public positioning</span></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-contact" class="view">
+      <div class="contact-shell section">
+        <div class="container contact-wrap">
+          <div class="section-head" style="text-align:center;">
+            <div class="eyebrow light" style="justify-content:center">Contact</div>
+            <h2 class="title-lg" style="color:#fff">Start The Conversation</h2>
+            <p class="body light" style="margin:18px auto 0 auto;max-width:700px;">Confidential. Independent. True. Whether you are an athlete, an entrepreneur, or a family — we are on your team.</p>
+          </div>
+          <div class="contact-box">
+            <form class="contact-form" onsubmit="event.preventDefault(); alert('Thank you. We will contact you shortly.');">
+              <div class="field"><label>I am an...</label><select><option>Athlete</option><option>Entrepreneur / Business Owner</option><option>Family Office / Family Representative</option><option>Advisor (Legal/Tax/Bank)</option><option>Other</option></select></div>
+              <div class="field"><label>Full Name</label><input type="text" placeholder="John Doe"></div>
+              <div class="field"><label>Email</label><input type="email" placeholder="john@example.com"></div>
+              <div class="field"><label>Phone</label><input type="tel" placeholder="+352 ..."></div>
+              <div class="field full"><label>Message</label><textarea placeholder="How can we help?"></textarea></div>
+              <div class="field full"><button class="submit" type="submit">Send Message</button></div>
+            </form>
+            <div class="contact-meta"><div><strong style="display:block;color:#fff;margin-bottom:6px;">True Industries S.A.</strong>Luxembourg | Global Reach</div><div>contact@trueindustries.lu</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2025 True Industries. All rights reserved.</footer>
+
+  <script>
+    const views = ['home','athletes','families','team','contact'];
+
+    function setActiveButtons(view){
+      document.querySelectorAll('[data-view]').forEach(el => {
+        el.classList.toggle('active', el.dataset.view === view);
+      });
+    }
+
+    function navigateTo(view){
+      views.forEach(v => {
+        const section = document.getElementById('view-' + v);
+        if(section) section.classList.toggle('active', v === view);
+      });
+      setActiveButtons(view);
+      const mobileMenu = document.getElementById('mobileMenu');
+      if(mobileMenu) mobileMenu.classList.remove('show');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function toggleMenu(){
+      const mobileMenu = document.getElementById('mobileMenu');
+      if(mobileMenu) mobileMenu.classList.toggle('show');
+    }
+
+    function formatEUR(value){
+      return new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(value);
+    }
+
+    function calcLumpSum(){
+      const principalEl = document.getElementById('lumpPrincipal');
+      const grossEl = document.getElementById('lumpReturn');
+      const feesEl = document.getElementById('lumpFees');
+      const out10 = document.getElementById('lump10');
+      const out30 = document.getElementById('lump30');
+      if(!principalEl || !grossEl || !feesEl || !out10 || !out30) return;
+
+      const principal = parseFloat(principalEl.value) || 0;
+      const gross = parseFloat(grossEl.value) || 0;
+      const fees = parseFloat(feesEl.value) || 0;
+      const net = (gross - fees) / 100;
+      const y10 = principal * Math.pow(1 + net, 10);
+      const y30 = principal * Math.pow(1 + net, 30);
+      out10.textContent = formatEUR(y10);
+      out30.textContent = formatEUR(y30);
+    }
+
+    function calcMonthly(){
+      const monthlyEl = document.getElementById('monthlyContribution');
+      const grossEl = document.getElementById('monthlyReturn');
+      const feesEl = document.getElementById('monthlyFees');
+      const out10 = document.getElementById('monthly10');
+      const out30 = document.getElementById('monthly30');
+      if(!monthlyEl || !grossEl || !feesEl || !out10 || !out30) return;
+
+      const monthly = parseFloat(monthlyEl.value) || 0;
+      const gross = parseFloat(grossEl.value) || 0;
+      const fees = parseFloat(feesEl.value) || 0;
+      const netMonthly = ((gross - fees) / 100) / 12;
+      const fv = (payment, rate, months) => rate === 0 ? payment * months : payment * ((Math.pow(1 + rate, months) - 1) / rate);
+      out10.textContent = formatEUR(fv(monthly, netMonthly, 120));
+      out30.textContent = formatEUR(fv(monthly, netMonthly, 360));
+    }
+
+    function runTool(type){
+      const prompts = {
+        decoder: { input: document.getElementById('decoderInput')?.value.trim() || '', output: document.getElementById('decoderOutput'), fallback: 'This is a UI-ready placeholder. Insert your Gemini API call here to explain athlete finance terms in plain English.' },
+        legacy: { input: document.getElementById('legacyInput')?.value.trim() || '', output: document.getElementById('legacyOutput'), fallback: 'This is a UI-ready placeholder. Insert your Gemini API call here to generate second-career or business ideas.' },
+        spin: { input: document.getElementById('spinInput')?.value.trim() || '', output: document.getElementById('spinOutput'), fallback: 'This is a UI-ready placeholder. Insert your Gemini API call here to generate media talking points.' }
+      };
+      const item = prompts[type];
+      if(!item || !item.output) return;
+      if(!item.input){ item.output.textContent = 'Please enter some text first.'; return; }
+      item.output.textContent = item.fallback + '\n\nInput captured: ' + item.input;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-view]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          navigateTo(el.dataset.view);
+        });
+      });
+      calcLumpSum();
+      calcMonthly();
+    });
+  </script>
+</body>
+</html>
